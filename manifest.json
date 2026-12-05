@@ -9,7 +9,7 @@
  "display_override": [
   "standalone"
  ],
- "orientation": "portrait",
+ "orientation": "any",
  "background_color": "#d4a017",
  "theme_color": "#0b0b12",
  "categories": [
