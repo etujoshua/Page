@@ -2490,7 +2490,7 @@ function closeReceipts(){ document.getElementById('receiptVeil').classList.remov
 //        3) each payment receipt is checked on-chain  4) held tokens are delivered.  Unpaid holds expire and return to the seller.
 //  NOTE: step 3 runs in the buyer's own browser. Before launch a server must repeat that check (see the build list).
 // ════════════════════════════════════════════════════════════════
-const PAGE_FEE_ADDRESS='0x8cdE7DE8C005f5cf3f0aa54F3e266f335553C1b7';                                   // ← the address that receives Page's 17% fee (your MiniPay address)
+const PAGE_FEE_ADDRESS='0xe3c2E9983DFdd10348981A06D37E70cc5712A616';                                   // ← the address that receives Page's 17% fee (your Trust Wallet address)
 const MP_TOKEN='0xcebA9300f2b948710d2653dD7B07f33A8B32118C';  // USDC on Celo mainnet, 6 decimals (same scale as our µUSD)
 const MP_CHAIN_ID='0xa4ec';                                  // Celo mainnet (42220). Use a testnet token + chain id to test first.
 const HOLD_MS=15*60000;
