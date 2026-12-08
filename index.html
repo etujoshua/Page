@@ -5749,6 +5749,28 @@ async function exportEmails(){
     try{ location.href=uri; }catch(e){}
     setTimeout(function(){ if(!done&&connecting&&!document.hidden) showLinks(uri); },1800);
   }
+  // ── v78 change: the connection link is prepared in the background while the wallet list is open, so one tap opens the wallet straight away ──
+  var ready=null, warmed=false;
+  function fresh(){ return ready&&ready.uri&&Date.now()-ready.at<240000; }
+  async function prepare(){
+    if(ready||connecting||done||(U&&U.minipay)) return;
+    var r={uri:null,at:0,used:false,go:false}; ready=r;
+    try{
+      if(!wc) wc=await make();
+      try{ if(wc.session) await wc.disconnect(); }catch(e){}
+      if(ready!==r) return;
+      wc.removeAllListeners&&wc.removeAllListeners('display_uri');
+      wc.on('display_uri',function(uri){ if(ready!==r) return; r.uri=uri; r.at=Date.now(); if(r.go) tryOpen(uri); });
+      wc.connect().then(function(){ if(ready===r&&r.used) return finalize(wc); }).catch(function(e){
+        if(ready===r){ ready=null; if(r.used){ connecting=false; closeLinks(); showToast('The wallet did not finish connecting. Tap Connect again.'); } }
+      });
+    }catch(e){ if(ready===r) ready=null; }
+  }
+  function tap(){
+    if(fresh()){ done=false; connecting=true; pending=''; ready.used=true; tryOpen(ready.uri); return; }
+    if(ready&&!ready.uri&&!ready.used){ ready.used=true; ready.go=true; done=false; connecting=true; pending=''; showToast('Opening your wallets…'); return; }
+    ready=null; connect();
+  }
   async function connect(){
     try{
       showToast('Opening your wallets…');
@@ -5776,7 +5798,10 @@ async function exportEmails(){
   setInterval(function(){
     var s=document.getElementById('wcPick2');
     if(s){ var row=Array.prototype.slice.call(s.querySelectorAll('button')).find(function(x){ return /Wallet app/.test(x.innerText); });
-      if(row&&!row.dataset.v48){ var n=row.cloneNode(true); n.dataset.v48='1'; row.parentNode.replaceChild(n,row); n.onclick=connect; } }
+      if(row&&!row.dataset.v48){ var n=row.cloneNode(true); n.dataset.v48='1'; row.parentNode.replaceChild(n,row); n.onclick=tap; } }
+    if(!warmed&&U&&U.uid&&!U.minipay){ warmed=true; setTimeout(function(){ load().catch(function(){}); },3000); }
+    if(ready&&!ready.used&&ready.uri&&Date.now()-ready.at>240000) ready=null;
+    if(s&&!ready&&!connecting&&!done&&!(U&&U.minipay)) prepare();
     if(!restored&&U&&U.minipay&&U.minipay.via==='wc2'&&!window.ethereum){ restored=true; make().then(function(p){ wc=p; if(p.session&&p.accounts&&p.accounts[0]) use(p); }).catch(function(){ restored=false; }); }
     if(!tried&&U&&!U.minipay&&!window.ethereum&&hasSavedSession()){ tried=true; make().then(function(p){ wc=p; if(p.session&&p.accounts&&p.accounts[0]) finalize(p); }).catch(function(){}); }
     relabel();
